@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+
+        body{
+
+            margin:0;
+
+            font-family:Arial;
+
+            background:#f2f2f2;
+        }
+
+        .navbar{
+
+            background:green;
+
+            padding:15px;
+
+            text-align:center;
+        }
+
+        .navbar a{
+
+            color:white;
+
+            text-decoration:none;
+
+            margin:20px;
+
+            font-size:18px;
+
+            font-weight:bold;
+        }
+
+        .navbar a:hover{
+
+            text-decoration:underline;
+        }
+
+        .container{
+
+            padding:30px;
+
+            text-align:center;
+        }
+
+        h1{
+
+            color:green;
+        }
+
+        .card-container{
+
+            display:flex;
+
+            justify-content:center;
+
+            gap:20px;
+
+            flex-wrap:wrap;
+
+            margin-top:30px;
+        }
+
+        .card{
+
+            background:white;
+
+            padding:25px;
+
+            width:220px;
+
+            border-radius:12px;
+
+            box-shadow:0px 0px 10px lightgray;
+        }
+
+        .card h2{
+
+            color:green;
+
+            font-size:32px;
+        }
+
+        canvas{
+
+            margin-top:40px;
+
+            background:white;
+
+            padding:20px;
+
+            border-radius:12px;
+
+            box-shadow:0px 0px 10px lightgray;
+
+            max-width:700px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="navbar">
+
+        <a href="index.html">
+            Home
+        </a>
+
+        <a href="predict.html">
+            Predict Disease
+        </a>
+
+        <a href="history.html">
+            Prediction History
+        </a>
+
+        <a href="register.html">
+            Register
+        </a>
+
+        <a href="login.html">
+            Login
+        </a>
+
+    </div>
+
+    <div class="container">
+
+        <h1>
+            Smart Crop Disease Dashboard 🌱
+        </h1>
+
+        <div class="card-container">
+
+            <div class="card">
+
+                <h2 id="totalPredictions">
+                    0
+                </h2>
+
+                <p>Total Predictions</p>
+
+            </div>
+
+            <div class="card">
+
+                <h2 id="totalDiseases">
+                    0
+                </h2>
+
+                <p>Total Diseases</p>
+
+            </div>
+
+            <div class="card">
+
+                <h2 id="latestPrediction">
+                    -
+                </h2>
+
+                <p>Latest Prediction</p>
+
+            </div>
+
+        </div>
+
+        <canvas id="diseaseChart"></canvas>
+
+    </div>
+
+    <script>
+
+        async function loadDashboard(){
+
+            try{
+
+                const response =
+                    await fetch(
+                        "http://localhost:8080/history"
+                    );
+
+                const data =
+                    await response.json();
+
+                document.getElementById(
+                    "totalPredictions"
+                ).innerText =
+                    data.length;
+
+                const diseases =
+                    {};
+
+                data.forEach(item => {
+
+                    if(diseases[item.prediction]){
+
+                        diseases[item.prediction]++;
+
+                    }else{
+
+                        diseases[item.prediction] = 1;
+                    }
+                });
+
+                document.getElementById(
+                    "totalDiseases"
+                ).innerText =
+                    Object.keys(diseases).length;
+
+                if(data.length > 0){
+
+                    document.getElementById(
+                        "latestPrediction"
+                    ).innerText =
+                        data[data.length - 1].prediction;
+                }
+
+                createChart(diseases);
+
+            }
+            catch(error){
+
+                console.log(error);
+
+                alert(
+                    "Dashboard loading failed"
+                );
+            }
+        }
+
+        function createChart(diseases){
+
+            const ctx =
+                document.getElementById(
+                    "diseaseChart"
+                );
+
+            new Chart(ctx, {
+
+                type:'bar',
+
+                data:{
+
+                    labels:Object.keys(diseases),
+
+                    datasets:[{
+
+                        label:'Disease Count',
+
+                        data:Object.values(diseases),
+
+                        borderWidth:1
+                    }]
+                },
+
+                options:{
+
+                    responsive:true
+                }
+            });
+        }
+
+        loadDashboard();
+
+    </script>
+
+</body>
+
+</html>

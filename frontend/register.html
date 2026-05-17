@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Register</title>
+
+    <style>
+
+        body{
+
+            margin:0;
+
+            font-family:Arial;
+
+            background:#f2f2f2;
+        }
+
+        .navbar{
+
+            background:green;
+
+            padding:15px;
+
+            text-align:center;
+        }
+
+        .navbar a{
+
+            color:white;
+
+            text-decoration:none;
+
+            margin:20px;
+
+            font-size:18px;
+
+            font-weight:bold;
+        }
+
+        .container{
+
+            width:350px;
+
+            margin:80px auto;
+
+            background:white;
+
+            padding:30px;
+
+            border-radius:12px;
+
+            box-shadow:0px 0px 10px lightgray;
+
+            text-align:center;
+        }
+
+        h1{
+
+            color:green;
+        }
+
+        input{
+
+            width:90%;
+
+            padding:12px;
+
+            margin-top:15px;
+
+            border:1px solid gray;
+
+            border-radius:5px;
+        }
+
+        button{
+
+            margin-top:20px;
+
+            padding:12px 25px;
+
+            background:green;
+
+            color:white;
+
+            border:none;
+
+            border-radius:5px;
+
+            cursor:pointer;
+
+            font-size:18px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="navbar">
+
+        <a href="index.html">Home</a>
+
+        <a href="predict.html">Predict Disease</a>
+
+        <a href="history.html">Prediction History</a>
+
+        <a href="login.html">Login</a>
+
+    </div>
+
+    <div class="container">
+
+        <h1>Register</h1>
+
+        <input
+            type="text"
+            id="name"
+            placeholder="Enter Name">
+
+        <input
+            type="email"
+            id="email"
+            placeholder="Enter Email">
+
+        <input
+            type="password"
+            id="password"
+            placeholder="Enter Password">
+
+        <br>
+
+        <button onclick="registerUser()">
+
+            Register
+
+        </button>
+
+    </div>
+
+    <script>
+
+        async function registerUser(){
+
+            const name =
+                document.getElementById(
+                    "name"
+                ).value;
+
+            const email =
+                document.getElementById(
+                    "email"
+                ).value;
+
+            const password =
+                document.getElementById(
+                    "password"
+                ).value;
+
+            const response =
+                await fetch(
+                    "http://localhost:8080/users",
+                    {
+                        method:"POST",
+
+                        headers:{
+                            "Content-Type":
+                            "application/json"
+                        },
+
+                        body:JSON.stringify({
+
+                            name:name,
+
+                            email:email,
+
+                            password:password
+                        })
+                    }
+                );
+
+            if(response.ok){
+
+                alert(
+                    "Registration Successful"
+                );
+
+                window.location.href =
+                    "login.html";
+
+            }else{
+
+                alert(
+                    "Registration Failed"
+                );
+            }
+        }
+
+    </script>
+
+</body>
+
+</html>
